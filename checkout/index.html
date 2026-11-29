@@ -572,6 +572,8 @@
 
     // ---- מחיר ומע"מ: שינוי במקום אחד ----
     var PRICE = 837;      // ₪ לפני מע"מ
+    // לינק התשלום הקבוע מ-morning (987.66 ₪ כולל מע"מ). ריק = אין מעבר לתשלום, ונשלח קישור ידנית.
+    var PAYMENT_URL = 'https://mrng.to/zXKQQxZOaW';
     var TERMS_VERSION = 'תנאי שימוש ותנאי שירות לדוח סביבה אישי לנכס, נוסח מיום 25.11.2026 (https://telemenv.co.il/terms/)';
     var PRIVACY_VERSION = 'מדיניות פרטיות ועוגיות, נוסח מיום 25.11.2026 (https://telemenv.co.il/privacy/)';
     var VAT_RATE = 0.18;  // שיעור מע"מ
@@ -725,7 +727,8 @@
       addHidden(fd, 'consent_time', stamp(now));
       addHidden(fd, 'consent_page', location.href);
       addHidden(fd, 'consent_user_agent', navigator.userAgent);
-      addHidden(fd, 'next_steps', '1) לשלוח ללקוח קישור תשלום מ-morning. 2) עם התשלום: לשלוח אישור הזמנה (נוסח נספח א\' בתנאים) עם מועד אספקה. 3) לשלוח דוח PDF תוך 7 ימי עסקים מהתשלום. 4) לשמור מייל זה כתיעוד ההזמנה והאישור.');
+      addHidden(fd, 'payment', PAYMENT_URL ? 'הלקוח הועבר ללינק התשלום של morning. לוודא בתקבולים שהתשלום התקבל.' : 'אין מעבר אוטומטי לתשלום: לשלוח קישור תשלום ידנית.');
+      addHidden(fd, 'next_steps', (PAYMENT_URL ? '1) הלקוח הועבר לדף התשלום של morning: לוודא בתקבולים שהתשלום עבר.' : '1) לשלוח ללקוח קישור תשלום מ-morning.') + ' 2) עם התשלום: לשלוח אישור הזמנה (נוסח נספח א\' בתנאים) עם מועד אספקה. 3) לשלוח דוח PDF תוך 7 ימי עסקים מהתשלום. 4) לשמור מייל זה כתיעוד ההזמנה והאישור.');
 
       try {
         var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd });
@@ -733,6 +736,7 @@
         if (!data.success) throw new Error('send');
         track('generate_lead', { page_id: 'property_check', currency: 'ILS', value: total });
         try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'lead' }); } catch (x) {}
+        if (PAYMENT_URL) { location.href = PAYMENT_URL; return; }
         form.reset(); updateSummary();
         guard.unlock(form, btn);
         openDlg('dlg-done');
