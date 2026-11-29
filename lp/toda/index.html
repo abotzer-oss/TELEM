@@ -13,6 +13,8 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    try { if (localStorage.getItem('cookieConsent') === 'true') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }); } catch (e) {}
     gtag('config', 'G-3F8H2J4D7F');
 
     // Google Ads conversion — fires on thank-you page load.
@@ -65,6 +67,6 @@
       </div>
     </div>
   </main>
-  <script src="/lp/assets/lp.js?v=20261110"></script>
+  <script src="/lp/assets/lp.js?v=20261129"></script>
 </body>
 </html>

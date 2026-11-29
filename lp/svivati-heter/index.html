@@ -14,12 +14,16 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    try { if (localStorage.getItem('cookieConsent') === 'true') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }); } catch (e) {}
     gtag('config', 'G-3F8H2J4D7F');
     // TODO: add Google Ads — gtag('config','AW-XXXXXXXXXX') when Ads ID provided by Aviram
   </script>
 
   <!-- OpenAI Ads pixel (oaiq) — ההמרה מדווחת מ-lp.js אחרי שליחה מוצלחת -->
   <script>
+    // הפיקסל נטען רק אחרי אישור עוגיות (lp.js קורא לפונקציה הזו בלחיצה על "אישור")
+    window.__telemLoadOaiq = function () {
     (function (w, d, s, u) {
       if (w.oaiq) return;
       var q = function () { q.q.push(arguments); };
@@ -33,6 +37,8 @@
     })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
 
     oaiq("init", { pixelId: "48v8aBSZQ979GGDx243wsc" });
+    };
+    try { if (localStorage.getItem('cookieConsent') === 'true') window.__telemLoadOaiq(); } catch (e) {}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -356,7 +362,7 @@
 </nav>
 
 <script src="/assets/lead-guard.js"></script>
-<script src="/lp/assets/lp.js?v=20261110"></script>
+<script src="/lp/assets/lp.js?v=20261129"></script>
     <script src="/assets/attribution-capture.js" defer></script>
 </body>
 </html>
