@@ -699,10 +699,10 @@
 
           <div class="submit-row">
             <button type="submit" class="btn btn-primary">
-              שליחת ההזמנה
+              <span id="submit-label">שליחת ההזמנה</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
-            <p class="submit-note">שדות עם <span class="req">*</span> הם חובה. אחרי השליחה נשלח אליכם במייל קישור לתשלום מאובטח (morning – חשבונית ירוקה). ההזמנה נקלטת עם התשלום.</p>
+            <p class="submit-note" id="pay-note">שדות עם <span class="req">*</span> הם חובה. אחרי השליחה נשלח אליכם במייל קישור לתשלום מאובטח (morning – חשבונית ירוקה). ההזמנה נקלטת עם התשלום.</p>
           </div>
         </form>
 
@@ -776,6 +776,15 @@
     </div>
   </dialog>
 
+  <dialog id="dlg-paid" aria-labelledby="paid-title">
+    <div class="dlg">
+      <h2 id="paid-title">תודה, התשלום התקבל</h2>
+      <p>קיבלנו את ההזמנה ואת התשלום. חשבונית מס/קבלה נשלחה אליכם במייל מ-morning (חשבונית ירוקה). בקרוב יישלח אליכם אישור הזמנה ובו מועד האספקה, והדוח יישלח במייל תוך 7 ימי עסקים.</p>
+      <p>שאלה? התקשרו <a href="tel:0506890650">050-6890650</a>.</p>
+      <div class="dlg-actions"><button type="button" class="btn btn-primary" data-close>סגירה</button></div>
+    </div>
+  </dialog>
+
   <dialog id="dlg-lightbox" class="lightbox" aria-label="תצוגה מוגדלת של הדוח לדוגמה">
     <div class="dlg">
       <img id="lb-img" src="" alt="">
@@ -798,6 +807,12 @@
 
     // ---- מחיר ומע"מ: שינוי במקום אחד ----
     var PRICE = 837;      // ₪ לפני מע"מ
+    // לינק התשלום הקבוע מ-morning (987.66 ₪ כולל מע"מ). ריק = אין מעבר לתשלום, ונשלח קישור ידנית.
+    var PAYMENT_URL = 'https://mrng.to/zXKQQxZOaW';
+    if (PAYMENT_URL) {
+      document.getElementById('submit-label').textContent = 'שליחה ומעבר לתשלום';
+      document.getElementById('pay-note').innerHTML = 'שדות עם <span class="req">*</span> הם חובה. אחרי השליחה תעברו לדף תשלום מאובטח של morning (חשבונית ירוקה). ההזמנה נקלטת עם התשלום, ואישור הזמנה יישלח אליכם במייל.';
+    }
     var TERMS_VERSION = 'תנאי שימוש ותנאי שירות לדוח סביבה אישי לנכס, נוסח מיום 25.11.2026 (https://telemenv.co.il/terms/)';
     var PRIVACY_VERSION = 'מדיניות פרטיות ועוגיות, נוסח מיום 25.11.2026 (https://telemenv.co.il/privacy/)';
     var VAT_RATE = 0.18;  // שיעור מע"מ
@@ -824,6 +839,13 @@
     document.querySelectorAll('dialog').forEach(function (d) {
       d.addEventListener('close', function () { if (lastFocus) lastFocus.focus(); });
     });
+
+    // חזרה מדף התשלום של morning (?paid=1)
+    if (/[?&]paid=1\b/.test(location.search)) {
+      openDlg('dlg-paid');
+      if (window.gtag) gtag('event', 'purchase', { currency: 'ILS', value: total, items: [{ item_name: 'דוח סביבה אישי לנכס' }] });
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
 
     // ---- lightbox ----
     var shots = Array.prototype.map.call(document.querySelectorAll('.gallery img'), function (img) {
@@ -951,7 +973,8 @@
       addHidden(fd, 'consent_time', stamp(now));
       addHidden(fd, 'consent_page', location.href);
       addHidden(fd, 'consent_user_agent', navigator.userAgent);
-      addHidden(fd, 'next_steps', '1) לשלוח ללקוח קישור תשלום מ-morning. 2) עם התשלום: לשלוח אישור הזמנה (נוסח נספח א\' בתנאים) עם מועד אספקה. 3) לשלוח דוח PDF תוך 7 ימי עסקים מהתשלום. 4) לשמור מייל זה כתיעוד ההזמנה והאישור.');
+      addHidden(fd, 'payment', PAYMENT_URL ? 'הלקוח הועבר ללינק התשלום של morning. לוודא בתקבולים שהתשלום התקבל.' : 'אין מעבר אוטומטי לתשלום: לשלוח קישור תשלום ידנית.');
+      addHidden(fd, 'next_steps', (PAYMENT_URL ? '1) הלקוח הועבר לדף התשלום של morning: לוודא בתקבולים שהתשלום עבר.' : '1) לשלוח ללקוח קישור תשלום מ-morning.') + ' 2) עם התשלום: לשלוח אישור הזמנה (נוסח נספח א\' בתנאים) עם מועד אספקה. 3) לשלוח דוח PDF תוך 7 ימי עסקים מהתשלום. 4) לשמור מייל זה כתיעוד ההזמנה והאישור.');
 
       try {
         var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd });
@@ -959,6 +982,7 @@
         if (!data.success) throw new Error('send');
         track('generate_lead', { page_id: 'property_check', currency: 'ILS', value: total });
         try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'lead' }); } catch (x) {}
+        if (PAYMENT_URL) { location.href = PAYMENT_URL; return; }
         form.reset(); updateSummary();
         guard.unlock(form, btn);
         openDlg('dlg-done');
