@@ -151,3 +151,36 @@
     init();
   }
 })();
+
+/* ---- הודעת עוגיות (כמו בשאר האתר): GA4 ו-OpenAI נמדדים רק אחרי אישור ---- */
+(function () {
+  var v = null;
+  try { v = localStorage.getItem('cookieConsent'); } catch (e) {}
+  if (v === 'true' || v === 'declined') return;
+  function build() {
+    var st = document.createElement('style');
+    st.textContent = '.lp-cookie{position:fixed;inset-inline:12px;bottom:12px;z-index:9999;max-width:640px;margin-inline:auto;background:#243e38;color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:15px;line-height:1.5}' +
+      '.lp-cookie p{margin:0;flex:1 1 260px}.lp-cookie a{color:#fff;text-decoration:underline}.lp-cookie .b{display:flex;gap:8px}' +
+      '.lp-cookie button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}' +
+      '.lp-cookie .y{background:#fff;color:#243e38}.lp-cookie .n{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}';
+    document.head.appendChild(st);
+    var bar = document.createElement('div');
+    bar.className = 'lp-cookie';
+    bar.setAttribute('role', 'dialog');
+    bar.setAttribute('aria-label', 'הודעת עוגיות');
+    bar.innerHTML = '<p>האתר משתמש בעוגיות מדידה כדי להבין איך משתמשים בו. אפשר לאשר או לדחות. <a href="/privacy/">מדיניות פרטיות ועוגיות</a></p>' +
+      '<div class="b"><button type="button" class="y">אישור</button><button type="button" class="n">דחייה</button></div>';
+    document.body.appendChild(bar);
+    function done(ok) {
+      try { localStorage.setItem('cookieConsent', ok ? 'true' : 'declined'); } catch (e) {}
+      if (ok) {
+        if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+        if (window.__telemLoadOaiq) window.__telemLoadOaiq();
+      }
+      bar.parentNode.removeChild(bar);
+    }
+    bar.querySelector('.y').addEventListener('click', function () { done(true); });
+    bar.querySelector('.n').addEventListener('click', function () { done(false); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
