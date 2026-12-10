@@ -59,6 +59,10 @@ const RETIRED = (() => {
 })();
 const DRY_RUN = process.argv.includes('--dry-run');
 const FORCE = process.argv.includes('--force');
+// ברירת המחדל מאז העיצוב החדש (19.11): יוצרים רק דפים חדשים. דפי מדריך קיימים
+// נערכים ביד בריפו (פתיחים, עוגנים, SEO), וסנכרון מלא היה דורס את העריכות.
+// כדי למשוך עדכון מאופנלי לדף קיים: --update-existing (דורס את גוף המאמר).
+const UPDATE_EXISTING = process.argv.includes('--update-existing');
 
 // סיכום הריצה לצריכת ה-workflow. נכתב מחוץ למאגר — בתיקייה הזמנית של הריצה.
 const SUMMARY_FILE = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'opinly-summary.json');
@@ -416,7 +420,8 @@ function renderPage(template, post, slug) {
   out = out.replace(/(<h1 class="text-4xl[^"]*">)[\s\S]*?(<\/h1>)/i, `$1${h1}$2`);
 
   // --- גוף המאמר ---
-  out = out.replace(/(<div class="content">)[\s\S]*?(<\/div><div class="author-note")/i,
+  // התבנית מ-19.11: <div class="tv2-prose content"> — מתאימים כל class שמכיל את המילה content
+  out = out.replace(/(<div class="(?:[^"]*\s)?content(?:\s[^"]*)?">)[\s\S]*?(<\/div><div class="author-note")/i,
     `$1\n${body}\n$2`);
 
   return out;
@@ -546,6 +551,11 @@ async function main() {
       continue;
     }
 
+    if (exists && isOurs && !UPDATE_EXISTING) {
+      log(`= ${file} — קיים, לא נדרס (--update-existing כדי לעדכן מאופנלי)`);
+      continue;
+    }
+
     // גוף המאמר מגיע רק מהקריאה הבודדת
     let post;
     try {
@@ -566,7 +576,7 @@ async function main() {
     }
 
     // בדיקת שפיות: דף בלי גוף מאמר לא נשמר
-    const bodyLen = (html.match(/<div class="content">([\s\S]*?)<\/div><div class="author-note"/i)?.[1] || '')
+    const bodyLen = (html.match(/<div class="(?:[^"]*\s)?content(?:\s[^"]*)?">([\s\S]*?)<\/div><div class="author-note"/i)?.[1] || '')
       .replace(/<[^>]+>/g, '').trim().length;
     if (bodyLen < 200) {
       warn(`"${post.title}" — גוף המאמר ריק או קצר מדי (${bodyLen} תווים). מדלג.`);

@@ -18,6 +18,10 @@ on:
         description: 'הרצה יבשה — בודק בלי לכתוב קבצים'
         type: boolean
         default: false
+      update_existing:
+        description: 'לעדכן גם מדריכים קיימים מאופנלי (דורס עריכות ידניות בגוף המאמר)'
+        type: boolean
+        default: false
 
 concurrency:
   group: opinly-sync
@@ -44,10 +48,12 @@ jobs:
         env:
           OPINLY_API_KEY: ${{ secrets.OPINLY_API_KEY }}
         run: |
+          EXTRA=""
+          if [ "${{ inputs.update_existing }}" = "true" ]; then EXTRA="--update-existing"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/opinly-sync.mjs --dry-run
+            node scripts/opinly-sync.mjs --dry-run $EXTRA
           else
-            node scripts/opinly-sync.mjs
+            node scripts/opinly-sync.mjs $EXTRA
           fi
 
       - name: בדיקת תקינות הדפים שנוצרו
