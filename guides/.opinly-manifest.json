@@ -103,5 +103,25 @@
     "slug": "waste-consultant-role",
     "title": "יועץ אשפה: מה הוא עושה, מתי הוא נדרש ומה התוצרים בפועל",
     "syncedAt": "2026-12-10T13:28:26.635Z"
+  },
+  "construction-waste-management-pricing-breakdown": {
+    "slug": "construction-waste-management-pricing-breakdown",
+    "title": "מה קובע את מחיר פינוי פסולת הבנייה ואיפה באמת חוסכים",
+    "syncedAt": "2026-12-10T13:45:32.138Z"
+  },
+  "industrial-rooftop-pv-environmental-requirements": {
+    "slug": "industrial-rooftop-pv-environmental-requirements",
+    "title": "מתקן פוטו-וולטאי על גג תעשייתי: מה נבדק מול שדה קרקעי",
+    "syncedAt": "2026-12-10T13:45:32.788Z"
+  },
+  "environmental-appendix-contractor-compliance-proof": {
+    "slug": "environmental-appendix-contractor-compliance-proof",
+    "title": "מי אוכף את הנספח הסביבתי בשטח ומה הקבלן חייב לתעד",
+    "syncedAt": "2026-12-10T13:45:33.408Z"
+  },
+  "landscape-appendix-buildable-document": {
+    "slug": "landscape-appendix-buildable-document",
+    "title": "נספח נופי: מה הופך הדמיה יפה למסמך ביצוע, לא מצגת",
+    "syncedAt": "2026-12-10T13:45:34.027Z"
   }
 }
