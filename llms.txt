@@ -41,6 +41,7 @@
 - [רישוי סביבתי לסולארי ואגירה](https://telemenv.co.il/guides/solar-bess.html)
 - [נספח סביבתי בהתחדשות עירונית](https://telemenv.co.il/guides/environmental-annex-urban-renewal-projects.html)
 - [דיווח למפל"ס (PRTR)](https://telemenv.co.il/guides/mapals-prtr-reporting.html)
+- [מה זה רישוי סביבתי משולב](https://telemenv.co.il/guides/integrated-environmental-licensing.html)
 - [כל המדריכים](https://telemenv.co.il/guides/)
 
 ## עוד באתר
