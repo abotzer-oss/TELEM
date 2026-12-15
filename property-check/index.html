@@ -340,6 +340,8 @@
     gtag('config', 'AW-18033946221');
   </script>
   <script>
+    // הפיקסל נטען רק אחרי אישור עוגיות (הודעת העוגיות קוראת לפונקציה הזו בלחיצה על "אישור")
+    window.__telemLoadOaiq = function () {
     (function (w, d, s, u) {
       if (w.oaiq) return;
       var q = function () { q.q.push(arguments); };
@@ -352,6 +354,8 @@
       f.parentNode.insertBefore(js, f);
     })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
     oaiq("init", { pixelId: "48v8aBSZQ979GGDx243wsc" });
+    };
+    try { if (localStorage.getItem('cookieConsent') === 'true') window.__telemLoadOaiq(); } catch (e) {}
   </script>
 </head>
 <body class="tv2">
@@ -1050,6 +1054,7 @@
     function done(ok) {
       try { localStorage.setItem('cookieConsent', ok ? 'true' : 'declined'); } catch (e) {}
       if (ok && window.gtag) gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+      if (ok && window.__telemLoadOaiq) window.__telemLoadOaiq();
       bar.hidden = true;
     }
     document.getElementById('cb-yes').addEventListener('click', function () { done(true); });
