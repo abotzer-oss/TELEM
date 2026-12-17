@@ -18,6 +18,7 @@
     // מזהה הקליק של גוגל מגיע בכתובת הדף מ-lp.js. url_passthrough משאיר אותו זמין לתג
     // גם כשהגולש לא אישר עוגיות (Consent Mode). בלי אישור נשלח רק אות בלי עוגיות.
     gtag('set', 'url_passthrough', true);
+    try { if (localStorage.getItem('cookieConsent') === 'declined') gtag('set', 'ads_data_redaction', true); } catch (e) {} // דחייה: בלי מזהי קליק לגוגל
     gtag('config', 'G-3F8H2J4D7F');
     gtag('config', 'AW-18033946221');
 
@@ -27,6 +28,7 @@
       // מניעת ספירה כפולה ברענון הדף: פעם אחת לכל מזהה קליק / דף מקור בסשן
       var qs = new URLSearchParams(location.search);
       var key = 'telem_ads_conv:' + (qs.get('gclid') || qs.get('gbraid') || qs.get('wbraid') || qs.get('from') || 'x');
+      try { if (localStorage.getItem('cookieConsent') === 'declined') return; } catch (e) {}
       try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
       gtag('event', 'conversion', { 'send_to': ADS_SEND_TO });
     })();
