@@ -284,6 +284,7 @@
         gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
       }
     } catch (e) {}
+    gtag('set', 'url_passthrough', true);
     gtag('config', 'G-3F8H2J4D7F');
     gtag('config', 'AW-18033946221');
   </script>
@@ -749,7 +750,11 @@
         if (!data.success) throw new Error('send');
         track('generate_lead', { page_id: 'property_check', currency: 'ILS', value: total });
         try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'lead' }); } catch (x) {}
-        if (PAYMENT_URL) { location.href = PAYMENT_URL; return; }
+        // Google Ads — פעולת ההמרה "ליד מאתר - תג ישיר". לפני מעבר לתשלום מחכים לשליחה (עד 800ms).
+        var adsDone = false;
+        function afterAds() { if (adsDone) return; adsDone = true; if (PAYMENT_URL) location.href = PAYMENT_URL; }
+        try { if (window.gtag) gtag('event', 'conversion', { send_to: 'AW-18033946221/NtMXCNmypM4dEO3coJdD', event_callback: afterAds }); } catch (x) {}
+        if (PAYMENT_URL) { setTimeout(afterAds, 800); return; }
         form.reset(); updateSummary();
         guard.unlock(form, btn);
         openDlg('dlg-done');
