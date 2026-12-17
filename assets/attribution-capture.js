@@ -65,7 +65,7 @@
      לא נשלחים שם, טלפון, מייל או תוכן הפנייה.
      מתי: רק אחרי שליחת טופס מוצלחת, רק כשיש oppref (הגיע ממודעה ב-ChatGPT), ולעולם לא אחרי "דחייה".
      השרת (Google Apps Script) מחזיק את המפתח ומעביר ל-OpenAI. ריק = כבוי. */
-  var SERVER_EVENTS_URL = '';
+  var SERVER_EVENTS_URL = 'https://script.google.com/macros/s/AKfycbwLk_5INE2YaxW0Fh5wxFwKA_EvmxZ3v14nCVv22GQSvC11ZA35wGRmBbXfeBn7ovqTPA/exec';
   window.telemServerConversion = function (eventId, eventName) {
     if (!SERVER_EVENTS_URL || !eventId) return;
     var consent = null;
