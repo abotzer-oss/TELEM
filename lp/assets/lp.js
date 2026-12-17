@@ -36,6 +36,21 @@
     fillIfEmpty('landing_url', window.location.href);
   }
 
+  /* ---------- מזהי קליק של גוגל → דף התודה ---------- */
+  /* מעבירים gclid / gbraid / wbraid בכתובת של דף התודה, כדי שתג ההמרה של Google Ads שם
+     ישייך את הליד גם כשהגולש לא אישר עוגיות. נלקח מ-attribution-capture.js (סשן) או מהכתובת. */
+  function clickIdQuery() {
+    var a = {};
+    try { a = JSON.parse(sessionStorage.getItem('telem_attr')) || {}; } catch (e) {}
+    var qs = new URLSearchParams(window.location.search);
+    var parts = [];
+    ['gclid', 'gbraid', 'wbraid'].forEach(function (k) {
+      var v = a[k] || qs.get(k);
+      if (v) parts.push(k + '=' + encodeURIComponent(v));
+    });
+    return parts.length ? '&' + parts.join('&') : '';
+  }
+
   /* ---------- click tracking (whatsapp / call) ---------- */
   function bindClickTracking() {
     document.querySelectorAll('[data-track="whatsapp"]').forEach(function (el) {
@@ -94,7 +109,7 @@
               }
               // השהיה קצרה כדי שהפיקסלים יספיקו לשלוח את ההמרה לפני המעבר לדף התודה
               setTimeout(function () {
-                window.location.href = '../toda/?from=' + encodeURIComponent(pageId());
+                window.location.href = '../toda/?from=' + encodeURIComponent(pageId()) + clickIdQuery();
               }, 600);
             } else {
               throw new Error((json && json.message) || 'submit failed');

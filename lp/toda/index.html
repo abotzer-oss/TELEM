@@ -15,13 +15,21 @@
     gtag('js', new Date());
     gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     try { if (localStorage.getItem('cookieConsent') === 'true') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }); } catch (e) {}
+    // מזהה הקליק של גוגל מגיע בכתובת הדף מ-lp.js. url_passthrough משאיר אותו זמין לתג
+    // גם כשהגולש לא אישר עוגיות (Consent Mode). בלי אישור נשלח רק אות בלי עוגיות.
+    gtag('set', 'url_passthrough', true);
     gtag('config', 'G-3F8H2J4D7F');
+    gtag('config', 'AW-18033946221');
 
-    // Google Ads conversion — fires on thank-you page load.
-    // TODO: set to 'AW-18033946221/<label>' once Aviram supplies the conversion label.
-    // Empty = skip, so no hit goes to a placeholder ID.
-    var ADS_SEND_TO = '';
-    if (ADS_SEND_TO) gtag('event','conversion',{'send_to':ADS_SEND_TO});
+    // Google Ads — פעולת ההמרה "ליד מאתר - תג ישיר" (נוצרה 17.12.2026).
+    var ADS_SEND_TO = 'AW-18033946221/NtMXCNmypM4dEO3coJdD';
+    (function(){
+      // מניעת ספירה כפולה ברענון הדף: פעם אחת לכל מזהה קליק / דף מקור בסשן
+      var qs = new URLSearchParams(location.search);
+      var key = 'telem_ads_conv:' + (qs.get('gclid') || qs.get('gbraid') || qs.get('wbraid') || qs.get('from') || 'x');
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+      gtag('event', 'conversion', { 'send_to': ADS_SEND_TO });
+    })();
 
     // GA4 intent attribution: which landing page produced the lead (?from=page_id)
     (function(){
