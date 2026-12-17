@@ -337,6 +337,7 @@
       }
     } catch (e) {}
     gtag('set', 'url_passthrough', true);
+    try { if (localStorage.getItem('cookieConsent') === 'declined') gtag('set', 'ads_data_redaction', true); } catch (e) {} // דחייה: בלי מזהי קליק לגוגל
     gtag('config', 'G-3F8H2J4D7F');
     gtag('config', 'AW-18033946221');
   </script>
@@ -985,6 +986,8 @@
       addHidden(fd, 'consent_terms', 'אישר/ה: ' + TERMS_VERSION);
       addHidden(fd, 'consent_privacy', 'עיין/ה ואישר/ה: ' + PRIVACY_VERSION);
       addHidden(fd, 'consent_time', stamp(now));
+      var eventId = 'lead_' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      addHidden(fd, 'event_id', eventId);
       addHidden(fd, 'consent_page', location.href);
       addHidden(fd, 'consent_user_agent', navigator.userAgent);
       addHidden(fd, 'payment', PAYMENT_URL ? 'הלקוח הועבר ללינק התשלום של morning. לוודא בתקבולים שהתשלום התקבל.' : 'אין מעבר אוטומטי לתשלום: לשלוח קישור תשלום ידנית.');
@@ -995,11 +998,15 @@
         var data = await res.json();
         if (!data.success) throw new Error('send');
         track('generate_lead', { page_id: 'property_check', currency: 'ILS', value: total });
-        try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'lead' }); } catch (x) {}
+        try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'lead', event_id: eventId }); } catch (x) {}
+        // דיווח ל-OpenAI מהשרת: רק למי שלא דחה עוגיות ורק כשהגיע ממודעה ב-ChatGPT (ראו /assets/attribution-capture.js)
+        try { if (window.telemServerConversion) window.telemServerConversion(eventId, 'lead'); } catch (x) {}
         // Google Ads — פעולת ההמרה "ליד מאתר - תג ישיר". לפני מעבר לתשלום מחכים לשליחה (עד 800ms).
         var adsDone = false;
         function afterAds() { if (adsDone) return; adsDone = true; if (PAYMENT_URL) location.href = PAYMENT_URL; }
-        try { if (window.gtag) gtag('event', 'conversion', { send_to: 'AW-18033946221/NtMXCNmypM4dEO3coJdD', event_callback: afterAds }); } catch (x) {}
+        var declined = false; try { declined = localStorage.getItem('cookieConsent') === 'declined'; } catch (x) {}
+        if (declined) afterAds();
+        try { if (window.gtag && !declined) gtag('event', 'conversion', { send_to: 'AW-18033946221/NtMXCNmypM4dEO3coJdD', event_callback: afterAds }); } catch (x) {}
         if (PAYMENT_URL) { setTimeout(afterAds, 800); return; }
         form.reset(); updateSummary();
         guard.unlock(form, btn);
@@ -1059,6 +1066,7 @@
     function done(ok) {
       try { localStorage.setItem('cookieConsent', ok ? 'true' : 'declined'); } catch (e) {}
       if (ok && window.gtag) gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+      if (!ok && window.gtag) gtag('set', 'ads_data_redaction', true);
       if (ok && window.__telemLoadOaiq) window.__telemLoadOaiq();
       bar.hidden = true;
     }

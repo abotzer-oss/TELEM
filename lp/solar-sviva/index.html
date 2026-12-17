@@ -16,6 +16,7 @@
     gtag('js', new Date());
     gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     try { if (localStorage.getItem('cookieConsent') === 'true') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }); } catch (e) {}
+    try { if (localStorage.getItem('cookieConsent') === 'declined') gtag('set', 'ads_data_redaction', true); } catch (e) {} // דחייה: בלי מזהי קליק לגוגל
     gtag('config', 'G-3F8H2J4D7F');
     // TODO: add Google Ads — gtag('config','AW-XXXXXXXXXX') when Ads ID provided by Aviram
   </script>

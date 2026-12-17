@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  var CLICK_IDS = ['gclid', 'msclkid', 'wbraid', 'gbraid', 'fbclid'];
+  // oppref = מזהה הקליק של ChatGPT Ads (נוסף 17.12.2026). נשמר לסשן בלבד, כמו שאר מזהי הקליק.
+  var CLICK_IDS = ['gclid', 'msclkid', 'wbraid', 'gbraid', 'fbclid', 'oppref'];
   var UTMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   var STORE_KEY = 'telem_attr';
 
@@ -57,6 +58,36 @@
       });
     });
   }
+
+  /* ---- דיווח המרה ל-OpenAI מהשרת (Conversions API) ----
+     למה: הפיקסל של OpenAI נטען רק אחרי אישור עוגיות, כך שפנייה ממי שלא לחץ על הבאנר לא נספרת.
+     מה נשלח: מזהה הקליק של ChatGPT (oppref), מזהה האירוע, שם האירוע, העמוד, הזמן וסוג הדפדפן.
+     לא נשלחים שם, טלפון, מייל או תוכן הפנייה.
+     מתי: רק אחרי שליחת טופס מוצלחת, רק כשיש oppref (הגיע ממודעה ב-ChatGPT), ולעולם לא אחרי "דחייה".
+     השרת (Google Apps Script) מחזיק את המפתח ומעביר ל-OpenAI. ריק = כבוי. */
+  var SERVER_EVENTS_URL = '';
+  window.telemServerConversion = function (eventId, eventName) {
+    if (!SERVER_EVENTS_URL || !eventId) return;
+    var consent = null;
+    try { consent = localStorage.getItem('cookieConsent'); } catch (e) {}
+    if (consent === 'declined') return;
+    var a = load();
+    var qs = params();
+    var oppref = a.oppref || (qs && qs.get('oppref')) || '';
+    if (!oppref) return;
+    var body = JSON.stringify({
+      event_id: eventId,
+      event: eventName === 'lead' ? 'lead' : 'lead_created',
+      timestamp_ms: Date.now(),
+      source_url: window.location.origin + window.location.pathname,
+      oppref: oppref,
+      user_agent: navigator.userAgent || ''
+    });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(SERVER_EVENTS_URL, new Blob([body], { type: 'text/plain' }))) return;
+    } catch (e) {}
+    try { fetch(SERVER_EVENTS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: body }); } catch (e) {}
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', fill);

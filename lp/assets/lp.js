@@ -51,6 +51,11 @@
     return parts.length ? '&' + parts.join('&') : '';
   }
 
+  function newEventId() {
+    try { if (window.crypto && crypto.randomUUID) return 'lead_' + crypto.randomUUID(); } catch (e) {}
+    return 'lead_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+  }
+
   /* ---------- click tracking (whatsapp / call) ---------- */
   function bindClickTracking() {
     document.querySelectorAll('[data-track="whatsapp"]').forEach(function (el) {
@@ -91,6 +96,13 @@
         var btn = form.querySelector('[type="submit"]');
         guard.lock(form, btn);
 
+        // מזהה ייחודי לליד: נכנס למייל של Web3Forms ולאירוע של OpenAI, כדי שאפשר יהיה להתאים
+        // ביניהם, ושדיווח נוסף על אותו ליד (אם יתווסף) יאוחד ולא ייספר פעמיים.
+        var eventId = newEventId();
+        var idField = form.querySelector('input[name="event_id"]');
+        if (!idField) { idField = document.createElement('input'); idField.type = 'hidden'; idField.name = 'event_id'; form.appendChild(idField); }
+        idField.value = eventId;
+
         // הנתונים נבנים מהטופס שנשלח בלבד, ברגע השליחה.
         var data = new FormData(form);
 
@@ -105,8 +117,10 @@
               track('generate_lead', { page_id: pageId(), currency: 'ILS' });
               // OpenAI Ads — ההמרה מדווחת כאן בלבד: אחרי success, פעם אחת לכל שליחה.
               if (window.oaiq) {
-                oaiq("measure", "lead_created", { type: "customer_action" });
+                oaiq("measure", "lead_created", { type: "customer_action" }, { event_id: eventId });
               }
+              // דיווח ל-OpenAI מהשרת: רק למי שלא דחה עוגיות ורק כשהגיע ממודעה ב-ChatGPT
+              try { if (window.telemServerConversion) window.telemServerConversion(eventId, 'lead_created'); } catch (e) {}
               // השהיה קצרה כדי שהפיקסלים יספיקו לשלוח את ההמרה לפני המעבר לדף התודה
               setTimeout(function () {
                 window.location.href = '../toda/?from=' + encodeURIComponent(pageId()) + clickIdQuery();
@@ -191,6 +205,8 @@
       if (ok) {
         if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
         if (window.__telemLoadOaiq) window.__telemLoadOaiq();
+      } else if (window.gtag) {
+        window.gtag('set', 'ads_data_redaction', true);
       }
       bar.parentNode.removeChild(bar);
     }
