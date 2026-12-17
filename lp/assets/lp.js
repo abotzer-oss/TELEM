@@ -40,6 +40,7 @@
   /* מעבירים gclid / gbraid / wbraid בכתובת של דף התודה, כדי שתג ההמרה של Google Ads שם
      ישייך את הליד גם כשהגולש לא אישר עוגיות. נלקח מ-attribution-capture.js (סשן) או מהכתובת. */
   function clickIdQuery() {
+    try { if (localStorage.getItem('cookieConsent') === 'declined') return ''; } catch (e) {}
     var a = {};
     try { a = JSON.parse(sessionStorage.getItem('telem_attr')) || {}; } catch (e) {}
     var qs = new URLSearchParams(window.location.search);
