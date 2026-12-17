@@ -128,5 +128,10 @@
     "slug": "soil-sampling-plan-samples-depth-points",
     "title": "דיגום קרקע: כמה דגימות, איזה עומק ומה קובע פריסה",
     "syncedAt": "2026-12-13T19:41:33.617Z"
+  },
+  "trees-open-spaces-permit-to-occupancy": {
+    "slug": "trees-open-spaces-permit-to-occupancy",
+    "title": "מה קורה לעצים ולשטחים הפתוחים בין סיום העבודות לאכלוס",
+    "syncedAt": "2026-12-17T11:25:40.150Z"
   }
 }
