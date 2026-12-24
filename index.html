@@ -761,11 +761,11 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-right">
             <div>
                 <p class="text-lg font-black">כאן נהנים מעוגיות, לא אוריאו ולא 37%</p>
-                <p class="text-sm opacity-80 mt-1">אפשר ללחוץ הבנתי או לא הבנתי. <a href="/privacy/" style="text-decoration:underline">מדיניות פרטיות</a></p>
+                <p class="text-sm opacity-80 mt-1">האתר משתמש בעוגיות מדידה. אפשר לאשר או לדחות. <a href="/privacy/" style="text-decoration:underline">מדיניות פרטיות</a></p>
             </div>
             <div class="flex flex-wrap gap-3">
-                <button type="button" onclick="acceptCookies()" class="bg-white text-telem-dark px-5 py-3 rounded-xl font-black">הבנתי</button>
-                <button type="button" onclick="declineCookies()" class="bg-telem-khaki text-telem-dark px-5 py-3 rounded-xl font-black">לא הבנתי</button>
+                <button type="button" onclick="acceptCookies()" class="bg-white text-telem-dark px-5 py-3 rounded-xl font-black">אישור</button>
+                <button type="button" onclick="declineCookies()" class="bg-telem-khaki text-telem-dark px-5 py-3 rounded-xl font-black">דחייה</button>
             </div>
         </div>
     </div>
@@ -831,7 +831,7 @@
         function showCookieBanner() {
             const banner = document.getElementById('cookieBanner');
             if (!banner) return;
-            if (localStorage.getItem('cookieConsent') === 'true') {
+            if (['true', 'declined'].includes(localStorage.getItem('cookieConsent'))) {
                 banner.classList.add('hidden');
                 return;
             }
@@ -851,7 +851,7 @@
 
         function declineCookies() {
             localStorage.setItem('cookieConsent', 'declined');
-            alert('בשמחה: האתר משתמש בעוגיות כדי לשפר חוויית שימוש, למדוד תנועה ולתמוך בתפקוד בסיסי של האתר.');
+            gtag('set', 'ads_data_redaction', true); // דחייה: בלי מזהי קליק לגוגל
             closeElement('cookieBanner');
         }
 
@@ -867,6 +867,7 @@
             const btn = document.getElementById('submitBtn');
             guard.lock(this, btn);
 
+            const eventId = window.telemNewEventId ? window.telemNewEventId(this) : '';
             const formData = new FormData(this);
 
             try {
@@ -878,6 +879,8 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    // ליד: מעבר לדף התודה, ושם נספרת ההמרה
+                    if (window.telemLeadDone) { window.telemLeadDone('home_contact', eventId); return; }
                     document.getElementById('contactForm').style.display = 'none';
                     const successEl = document.getElementById('successMessage');
                     successEl.style.display = 'block';
@@ -914,6 +917,7 @@
                     ad_personalization: 'granted'
                 });
             } else {
+                if (cookieConsent === 'declined') gtag('set', 'ads_data_redaction', true);
                 showCookieBanner();
             }
         });

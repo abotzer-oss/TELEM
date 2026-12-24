@@ -89,6 +89,33 @@
     try { fetch(SERVER_EVENTS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: body }); } catch (e) {}
   };
 
+  /* ---- פנייה מוצלחת בטופס שאינו דף נחיתה (נוסף 24.12.2026) ----
+     דף הבית, איכות אוויר, מתקני פסולת והרצאות. אחרי שליחה מוצלחת עוברים ל-/lp/toda/,
+     ושם נמצאים תג ההמרה של Google Ads ו-lead_thankyou של GA4. כך כל פנייה נספרת באותו מקום.
+     טופס הביטול (/cancel/) לא קורא לפונקציה הזו, כי ביטול אינו ליד. */
+  window.telemNewEventId = function (form) {
+    var id;
+    try { id = 'lead_' + crypto.randomUUID(); }
+    catch (e) { id = 'lead_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10); }
+    if (form) setField(form, 'event_id', id);
+    return id;
+  };
+
+  window.telemClickIds = function () {
+    try { if (localStorage.getItem('cookieConsent') === 'declined') return ''; } catch (e) {}
+    var a = load();
+    return ['gclid', 'gbraid', 'wbraid'].filter(function (k) { return a[k]; })
+      .map(function (k) { return '&' + k + '=' + encodeURIComponent(a[k]); }).join('');
+  };
+
+  window.telemLeadDone = function (pageId, eventId) {
+    try { if (window.gtag) window.gtag('event', 'generate_lead', { page_id: pageId, currency: 'ILS' }); } catch (e) {}
+    try { window.telemServerConversion(eventId, 'lead_created'); } catch (e) {}
+    setTimeout(function () {
+      window.location.href = '/lp/toda/?from=' + encodeURIComponent(pageId) + window.telemClickIds();
+    }, 600);
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', fill);
   } else {
