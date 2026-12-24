@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,follow">
+  <title>תודה, התשלום התקבל | תלם ניהול סביבה</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+
+  <!-- דף תודה אחרי תשלום על דוח סביבה לנכס. morning מחזיר לכאן אחרי תשלום שהצליח. -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3F8H2J4D7F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    // ---- הגדרות: שינוי במקום אחד ----
+    var ADS_PURCHASE = 'AW-18033946221/wIGQCKKZ39MdEO3coJdD';   // פעולת ההמרה "רכישה - בדיקת דירה" (נוצרה 24.12.2026)
+    var VALUE = 837;         // ₪ לפני מע"מ
+    var MAX_AGE = 24 * 60 * 60 * 1000;
+
+    var consent = null;
+    try { consent = localStorage.getItem('cookieConsent'); } catch (e) {}
+
+    // המעבר ל-morning מוחק את מזהה הקליק מהכתובת. מחזירים אותו מהסשן לפני טעינת התגים.
+    (function () {
+      if (consent === 'declined') return;
+      try {
+        var a = JSON.parse(sessionStorage.getItem('telem_attr')) || {};
+        var qs = new URLSearchParams(location.search), changed = false;
+        ['gclid', 'gbraid', 'wbraid'].forEach(function (k) {
+          if (a[k] && !qs.get(k)) { qs.set(k, a[k]); changed = true; }
+        });
+        if (changed) history.replaceState(null, '', location.pathname + '?' + qs.toString());
+      } catch (e) {}
+    })();
+
+    gtag('js', new Date());
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    if (consent === 'true') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+    gtag('set', 'url_passthrough', true);
+    if (consent === 'declined') gtag('set', 'ads_data_redaction', true);
+    gtag('config', 'G-3F8H2J4D7F');
+    gtag('config', 'AW-18033946221');
+
+    // רכישה נספרת רק אם נשלחה הזמנה מהדפדפן הזה ב-24 השעות האחרונות, ופעם אחת בלבד.
+    (function () {
+      var order = null;
+      try { order = JSON.parse(localStorage.getItem('telem_order')); localStorage.removeItem('telem_order'); } catch (e) {}
+      if (!order || !order.id || Date.now() - order.ts > MAX_AGE) return;
+      if (consent === 'declined') return; // דחייה: לא מדווחים על הרכישה לאף כלי מדידה
+      gtag('event', 'purchase', {
+        send_to: 'G-3F8H2J4D7F', transaction_id: order.id, currency: 'ILS', value: VALUE,
+        items: [{ item_name: 'דוח סביבה אישי לנכס', price: VALUE, quantity: 1 }]
+      });
+      window.__telemPaidOrder = order.id; // לדיווח ל-OpenAI מהשרת, בתחתית הדף
+      if (ADS_PURCHASE) {
+        gtag('event', 'conversion', { send_to: ADS_PURCHASE, transaction_id: order.id, currency: 'ILS', value: VALUE });
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/lp/assets/lp.css">
+  <style>
+    .toda-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+    .toda-card{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-card);padding:40px 28px;max-width:540px;width:100%}
+    .toda-mark{width:74px;height:74px;border-radius:50%;background:rgba(120,136,106,.14);color:var(--sage-deep);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+    .toda-mark svg{width:38px;height:38px}
+    .toda-card h1{font-size:28px;font-weight:800;margin-bottom:12px}
+    .toda-card p{color:var(--muted);margin:0 auto 26px;max-width:420px}
+    .toda-cta{display:flex;flex-direction:column;gap:12px}
+    @media(min-width:560px){.toda-cta{flex-direction:row;justify-content:center}}
+    body{padding-bottom:0}
+  </style>
+<script async src="https://static.opinly.ai/p.js" data-key="pk-M1qFOhEDsS7oQjhfZELBy84_SMHHbM5QnVB0tGG"></script><script>/* Opinly: לחיצה על וואטסאפ/טלפון נספרת כליד */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";var m=/^tel:/i.test(h)?"phone":/wa\.me|whatsapp\.com/i.test(h)?"whatsapp":null;if(m&&window.opinly&&window.opinly.track){try{window.opinly.track("generate_lead",{method:m,page:location.pathname})}catch(_){}}},true);</script>
+</head>
+<body>
+  <main class="toda-wrap">
+    <div class="toda-card">
+      <div class="toda-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h1>תודה, התשלום התקבל</h1>
+      <p>קיבלנו את ההזמנה ואת התשלום. חשבונית מס/קבלה נשלחה אליכם במייל מ-morning (חשבונית ירוקה). בקרוב יישלח אליכם אישור הזמנה ובו מועד האספקה, והדוח יישלח במייל תוך 7 ימי עסקים. יש שאלה? אפשר לכתוב או להתקשר.</p>
+      <div class="toda-cta">
+        <a class="btn btn-wa" href="https://wa.me/972506890650" data-track="whatsapp">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.8a8.1 8.1 0 0 1 5.76 2.39 8.07 8.07 0 0 1 2.38 5.72c0 4.48-3.65 8.12-8.13 8.12a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.12.82.83-3.04-.19-.31a8.06 8.06 0 0 1-1.24-4.28c0-4.48 3.65-8.12 8.14-8.12Zm4.7 10.32c-.06-.11-.24-.18-.5-.31-.26-.13-1.53-.76-1.77-.84-.24-.09-.41-.13-.59.13-.17.26-.67.84-.82 1.01-.15.17-.3.2-.56.07-.26-.13-1.09-.4-2.08-1.28-.77-.69-1.29-1.53-1.44-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.51-.43-.44-.59-.45h-.5c-.17 0-.46.06-.69.33-.24.26-.91.89-.91 2.17 0 1.28.93 2.51 1.06 2.69.13.17 1.82 2.78 4.42 3.9.62.27 1.1.43 1.47.55.62.2 1.18.17 1.62.1.49-.07 1.53-.62 1.74-1.23.21-.6.21-1.12.15-1.23Z"/></svg>
+          שלחו הודעת וואטסאפ
+        </a>
+        <a class="btn btn-ghost" href="tel:0506890650" data-track="call">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+          התקשרו: <bdi>050-6890650</bdi>
+        </a>
+      </div>
+    </div>
+  </main>
+  <!-- דיווח ל-OpenAI רק אחרי תשלום, ורק למי שהגיע ממודעה ב-ChatGPT ולא דחה עוגיות -->
+  <script src="/assets/attribution-capture.js"></script>
+  <script>try { if (window.__telemPaidOrder) window.telemServerConversion(window.__telemPaidOrder, 'lead'); } catch (e) {}</script>
+</body>
+</html>

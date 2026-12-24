@@ -65,3 +65,37 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sbw); else sbw();
   window.addEventListener('resize', sbw);
 })();
+
+/* ---- מדידה בכל עמודי האתר (נוסף 24.12.2026) ----
+   1. GA4 נטען רק אחרי אישור עוגיות, ורק בעמוד שאין בו כבר gtag.
+   2. לחיצה על טלפון / וואטסאפ נשלחת כ-click_call / click_whatsapp, אותם שמות כמו בדפי הנחיתה.
+   קישור עם data-track כבר נמדד בקוד של העמוד עצמו, ולכן מדלגים עליו. */
+(function () {
+  'use strict';
+  var GA_ID = 'G-3F8H2J4D7F';
+  function approved() {
+    try { return localStorage.getItem('cookieConsent') === 'true'; } catch (e) { return false; }
+  }
+  function loadGa() {
+    if (window.gtag || !approved()) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    var on = { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' };
+    window.gtag('js', new Date());
+    window.gtag('consent', 'default', on);
+    window.gtag('config', GA_ID);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+  }
+  loadGa();
+  document.addEventListener('click', function (e) {
+    setTimeout(loadGa, 300); // אם הלחיצה הייתה על אישור העוגיות
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('data-track') || !window.gtag) return;
+    var h = a.getAttribute('href') || '';
+    var name = /^tel:/i.test(h) ? 'click_call' : /wa\.me|whatsapp\.com/i.test(h) ? 'click_whatsapp' : '';
+    if (name) { try { window.gtag('event', name, { page_id: location.pathname }); } catch (x) {} }
+  }, true);
+})();

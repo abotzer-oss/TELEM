@@ -751,17 +751,12 @@
         var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd });
         var data = await res.json();
         if (!data.success) throw new Error('send');
-        track('generate_lead', { page_id: 'property_check', currency: 'ILS', value: total });
-        try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'lead', event_id: eventId }); } catch (x) {}
-        // דיווח ל-OpenAI מהשרת: רק למי שלא דחה עוגיות ורק כשהגיע ממודעה ב-ChatGPT (ראו /assets/attribution-capture.js)
-        try { if (window.telemServerConversion) window.telemServerConversion(eventId, 'lead'); } catch (x) {}
-        // Google Ads — פעולת ההמרה "ליד מאתר - תג ישיר". לפני מעבר לתשלום מחכים לשליחה (עד 800ms).
-        var adsDone = false;
-        function afterAds() { if (adsDone) return; adsDone = true; if (PAYMENT_URL) location.href = PAYMENT_URL; }
-        var declined = false; try { declined = localStorage.getItem('cookieConsent') === 'declined'; } catch (x) {}
-        if (declined) afterAds();
-        try { if (window.gtag && !declined) gtag('event', 'conversion', { send_to: 'AW-18033946221/NtMXCNmypM4dEO3coJdD', event_callback: afterAds }); } catch (x) {}
-        if (PAYMENT_URL) { setTimeout(afterAds, 800); return; }
+        // שליחת הטופס היא התחלת הזמנה, לא ליד ולא רכישה. הרכישה נספרת ב-/property-check/toda/ אחרי התשלום.
+        track('begin_checkout', { page_id: 'checkout', currency: 'ILS', value: PRICE });
+        // סימון הזמנה פתוחה: מזהה וזמן בלבד, בלי פרטים אישיים. דף התודה סופר רכישה רק אם הוא קיים.
+        try { localStorage.setItem('telem_order', JSON.stringify({ id: eventId, ts: Date.now() })); } catch (x) {}
+        // השהיה קצרה כדי שהאירועים יספיקו להישלח לפני המעבר לתשלום
+        if (PAYMENT_URL) { setTimeout(function () { location.href = PAYMENT_URL; }, 600); return; }
         form.reset(); updateSummary();
         guard.unlock(form, btn);
         openDlg('dlg-done');
