@@ -289,24 +289,6 @@
     gtag('config', 'G-3F8H2J4D7F');
     gtag('config', 'AW-18033946221');
   </script>
-  <script>
-    // הפיקסל נטען רק אחרי אישור עוגיות (הודעת העוגיות קוראת לפונקציה הזו בלחיצה על "אישור")
-    window.__telemLoadOaiq = function () {
-    (function (w, d, s, u) {
-      if (w.oaiq) return;
-      var q = function () { q.q.push(arguments); };
-      q.q = [];
-      w.oaiq = q;
-      var js = d.createElement(s);
-      js.async = true;
-      js.src = u;
-      var f = d.getElementsByTagName(s)[0];
-      f.parentNode.insertBefore(js, f);
-    })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
-    oaiq("init", { pixelId: "48v8aBSZQ979GGDx243wsc" });
-    };
-    try { if (localStorage.getItem('cookieConsent') === 'true') window.__telemLoadOaiq(); } catch (e) {}
-  </script>
 </head>
 <body class="tv2">
   <a class="skip" href="#main">דילוג לתוכן</a>
@@ -590,7 +572,7 @@
     // לינק התשלום הקבוע מ-morning (987.66 ₪ כולל מע"מ). ריק = אין מעבר לתשלום, ונשלח קישור ידנית.
     var PAYMENT_URL = 'https://mrng.to/zXKQQxZOaW';
     var TERMS_VERSION = 'תנאי שימוש ותנאי שירות לדוח סביבה אישי לנכס, נוסח מיום 25.11.2026 (https://telemenv.co.il/terms/)';
-    var PRIVACY_VERSION = 'מדיניות פרטיות ועוגיות, נוסח מיום 17.12.2026 (https://telemenv.co.il/privacy/)';
+    var PRIVACY_VERSION = 'מדיניות פרטיות ועוגיות, נוסח מיום 28.12.2026 (https://telemenv.co.il/privacy/)';
     var VAT_RATE = 0.18;  // שיעור מע"מ
 
     var fmt = function (n) {
@@ -643,7 +625,7 @@
     document.querySelectorAll('[data-track="call"]').forEach(function (el) {
       el.addEventListener('click', function () {
         track('click_call', { page_id: 'property_check' });
-        try { if (window.oaiq) oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'contact_click' }); } catch (e) {}
+        try { if (window.telemServerCall) window.telemServerCall(); } catch (e) {} // ל-OpenAI, דרך השרת בלבד
       });
     });
     document.querySelectorAll('a[href="#order"]').forEach(function (el) {
@@ -816,7 +798,6 @@
       try { localStorage.setItem('cookieConsent', ok ? 'true' : 'declined'); } catch (e) {}
       if (ok && window.gtag) gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
       if (!ok && window.gtag) gtag('set', 'ads_data_redaction', true);
-      if (ok && window.__telemLoadOaiq) window.__telemLoadOaiq();
       bar.hidden = true;
     }
     document.getElementById('cb-yes').addEventListener('click', function () { done(true); });

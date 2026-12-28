@@ -1,8 +1,8 @@
 /**
  * תלם: שרת קטן לדיווח המרות ל-OpenAI Ads (Conversions API). Google Apps Script, Web App.
  *
- * למה: הפיקסל של OpenAI באתר נטען רק אחרי אישור עוגיות. פנייה ממי שלא לחץ על הבאנר
- * לא נספרת. האתר שולח לכאן אירוע אחרי שליחת טופס, והשרת מעביר אותו ל-OpenAI עם המפתח.
+ * זה הדיווח היחיד ל-OpenAI: הפיקסל הוסר מהאתר ב-28.12.2026. האתר שולח לכאן אירוע אחרי
+ * שליחת טופס או לחיצה לחיוג, והשרת מעביר אותו ל-OpenAI עם המפתח.
  *
  * מה מתקבל ומועבר: מזהה הקליק של ChatGPT (oppref), מזהה האירוע, שם האירוע, העמוד, הזמן
  * וסוג הדפדפן. בלי שם, טלפון, מייל או תוכן הפנייה. שום דבר לא נשמר כאן.
@@ -25,7 +25,7 @@ function doPost(e) {
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var eventId = clean_(b.event_id, 120);
-    if (!/^lead_[A-Za-z0-9_-]{8,}$/.test(eventId)) return out_('bad_event_id');
+    if (!/^(lead|call)_[A-Za-z0-9_-]{8,}$/.test(eventId)) return out_('bad_event_id');
     var oppref = clean_(b.oppref, 1000);
     if (!oppref) return out_('no_oppref');
     var sourceUrl = clean_(b.source_url, 300);
@@ -40,7 +40,7 @@ function doPost(e) {
     var ts = Number(b.timestamp_ms);
     if (!isFinite(ts) || ts > now + 10 * 60 * 1000 || ts < now - MAX_AGE_MS) ts = now;
 
-    // שמות האירועים זהים לפיקסל, כדי ש-OpenAI תאחד דיווח כפול לאותו ליד
+    // שמות האירועים זהים לאלה שהקמפיינים מוגדרים לפיהם ב-Ads Manager
     var event = {
       id: eventId,
       timestamp_ms: ts,
@@ -51,6 +51,10 @@ function doPost(e) {
     if (b.event === 'lead') {
       event.type = 'custom';
       event.custom_event_name = 'lead';
+      event.data = { type: 'custom' };
+    } else if (b.event === 'contact_click') { // לחיצה לחיוג, מהאתר רק אחרי אישור עוגיות
+      event.type = 'custom';
+      event.custom_event_name = 'contact_click';
       event.data = { type: 'custom' };
     } else {
       event.type = 'lead_created';

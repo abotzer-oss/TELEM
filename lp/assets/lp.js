@@ -63,19 +63,15 @@
       el.addEventListener('click', function () { track('click_whatsapp', { page_id: pageId() }); });
     });
     document.querySelectorAll('[data-track="call"]').forEach(function (el) {
-      el.addEventListener('click', function () { track('click_call', { page_id: pageId() }); oaiqContact(); });
+      el.addEventListener('click', function () { track('click_call', { page_id: pageId() }); reportCall(); });
     });
   }
   // OpenAI Ads — רק חיוג נספר כהמרה (contact_click). לחיצה על וואטסאפ נמדדת ב-GA4 בלבד:
   // היא הביאה בעיקר שאלות חינם, ולא רוצים שהקמפיין ילמד לחפש את הקהל הזה (2026-11-10).
-  // contact_click אינו אירוע סטנדרטי — חייב לעבור כ-"custom" בדיוק לפי הקוד ב-Ads Manager,
-  // אחרת הפיקסל דוחה אותו ("Unsupported event name"). הערוץ נמדד ב-GA4 (click_whatsapp / click_call).
-  function oaiqContact() {
-    try {
-      if (window.oaiq) {
-        oaiq("measure", "custom", { type: "custom" }, { custom_event_name: "contact_click" });
-      }
-    } catch (e) {}
+  // הדיווח עובר דרך השרת שלנו בלבד (28.12.2026: הפיקסל של OpenAI הוסר, כי הוא אסף טלפונים מהטופס).
+  // הערוץ נמדד ב-GA4 (click_whatsapp / click_call).
+  function reportCall() {
+    try { if (window.telemServerCall) window.telemServerCall(); } catch (e) {}
   }
   function pageId() {
     var f = document.querySelector('input[name="page_id"]');
@@ -116,10 +112,6 @@
           .then(function (json) {
             if (json && json.success) {
               track('generate_lead', { page_id: pageId(), currency: 'ILS' });
-              // OpenAI Ads — ההמרה מדווחת כאן בלבד: אחרי success, פעם אחת לכל שליחה.
-              if (window.oaiq) {
-                oaiq("measure", "lead_created", { type: "customer_action" }, { event_id: eventId });
-              }
               // דיווח ל-OpenAI מהשרת: רק למי שלא דחה עוגיות ורק כשהגיע ממודעה ב-ChatGPT
               try { if (window.telemServerConversion) window.telemServerConversion(eventId, 'lead_created'); } catch (e) {}
               // השהיה קצרה כדי שהפיקסלים יספיקו לשלוח את ההמרה לפני המעבר לדף התודה
@@ -182,7 +174,7 @@
   }
 })();
 
-/* ---- הודעת עוגיות (כמו בשאר האתר): GA4 ו-OpenAI נמדדים רק אחרי אישור ---- */
+/* ---- הודעת עוגיות (כמו בשאר האתר): עוגיות מדידה נשמרות רק אחרי אישור ---- */
 (function () {
   var v = null;
   try { v = localStorage.getItem('cookieConsent'); } catch (e) {}
@@ -205,7 +197,6 @@
       try { localStorage.setItem('cookieConsent', ok ? 'true' : 'declined'); } catch (e) {}
       if (ok) {
         if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
-        if (window.__telemLoadOaiq) window.__telemLoadOaiq();
       } else if (window.gtag) {
         window.gtag('set', 'ads_data_redaction', true);
       }

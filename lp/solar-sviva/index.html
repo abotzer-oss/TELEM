@@ -21,26 +21,6 @@
     // TODO: add Google Ads — gtag('config','AW-XXXXXXXXXX') when Ads ID provided by Aviram
   </script>
 
-  <!-- OpenAI Ads pixel (oaiq) — ההמרה מדווחת מ-lp.js אחרי שליחה מוצלחת -->
-  <script>
-    // הפיקסל נטען רק אחרי אישור עוגיות (lp.js קורא לפונקציה הזו בלחיצה על "אישור")
-    window.__telemLoadOaiq = function () {
-    (function (w, d, s, u) {
-      if (w.oaiq) return;
-      var q = function () { q.q.push(arguments); };
-      q.q = [];
-      w.oaiq = q;
-      var js = d.createElement(s);
-      js.async = true;
-      js.src = u;
-      var f = d.getElementsByTagName(s)[0];
-      f.parentNode.insertBefore(js, f);
-    })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
-
-    oaiq("init", { pixelId: "48v8aBSZQ979GGDx243wsc" });
-    };
-    try { if (localStorage.getItem('cookieConsent') === 'true') window.__telemLoadOaiq(); } catch (e) {}
-  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -342,7 +322,7 @@
 </nav>
 
 <script src="/assets/lead-guard.js"></script>
-<script src="/lp/assets/lp.js?v=20261129"></script>
+<script src="/lp/assets/lp.js?v=20261228"></script>
     <script src="/assets/attribution-capture.js" defer></script>
 </body>
 </html>
